@@ -1,5 +1,7 @@
 # dispatcher
 
+![ci](https://github.com/maxwellalexander1/Dispatcher/actions/workflows/ci.yml/badge.svg)
+
 Generic worker/job assignment: nearest free worker per job, Postgres + PostGIS + FastAPI.
 
 ## Run
