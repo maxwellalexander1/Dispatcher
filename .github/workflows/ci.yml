@@ -1,0 +1,28 @@
+name: ci
+on: [push]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: dispatcher
+          POSTGRES_PASSWORD: dispatcher_pw
+          POSTGRES_DB: dispatcher
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dispatcher -d dispatcher"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements.txt
+      - run: python -c "import psycopg; c=psycopg.connect('postgresql://dispatcher:dispatcher_pw@localhost:5432/dispatcher', autocommit=True); c.execute(open('migrations/001_init.sql').read())"
+      - run: DATABASE_URL=postgresql://dispatcher:dispatcher_pw@localhost:5432/dispatcher pytest -q
