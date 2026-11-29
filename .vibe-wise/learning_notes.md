@@ -43,3 +43,8 @@ Why: compose = one switch for both boxes; .env avoids hard-coding; healthcheck s
 - Python matched to local 3.14 everywhere: `Dockerfile FROM python:3.14-slim`, `ci.yml python-version: "3.14"` (was 3.12). Same pins behave same everywhere.
 - Wording generic worker/job everywhere: README one-liner + 50-worker seed + 200-jobs-vs-50-workers, `001/002/003.sql` comments, `test_race.py` + `test_nearest.py` comments. `ORDER BY` untouched.
 Why: .env.example = blank menu to copy; exclude = personal lock; one oven temp (3.14) so recipe bakes same; generic terms keep repo reusable.
+
+# Step 8 - README tiny (Beginner)
+- `README.md` cut from ~80 lines to ~25: What + Run + Tests only. Dropped big SQL tables, retry counts, KNN quirk, full test list, limits.
+- Kept 1-line fix note: naive double-books, fixed uses txn + FOR UPDATE SKIP LOCKED (50 busy, 0 doubles).
+Why: menu not kitchen diary; details live in code + tests.
