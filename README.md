@@ -32,3 +32,12 @@ DATABASE_URL=postgresql://dispatcher:dispatcher_pw@localhost:5432/dispatcher .ve
 ```
 
 Naive assignment double-booked under race (25-30 doubles per 200-job run); eliminated it with `FOR UPDATE SKIP LOCKED` (0 doubles across 4 runs). Partial GiST index cut nearest-free lookups from 0.083 ms to 0.024 ms at 100k workers (3.5x, 10k free / 90k busy). Fix costs ~2x throughput: ~498 jobs/s naive vs ~236 jobs/s fixed (p99 ~153 ms vs ~367 ms).
+
+## API tests (Postman/Newman)
+
+Collection and environments live in `postman/` (`local.json` and `ci.json`, both using `base_url=http://localhost:8001`).
+
+```bash
+docker compose up -d --build
+npx newman run postman/dispatcher.postman_collection.json -e postman/ci.json
+```

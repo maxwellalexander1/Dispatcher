@@ -1,0 +1,15 @@
+{
+  "id": "0a862397-8087-4da3-a896-d4875bdcdd29",
+  "name": "ci",
+  "values": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8001",
+      "type": "default",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment",
+  "_postman_exported_at": "2026-12-21T21:06:26.000Z",
+  "_postman_exported_using": "Postman/11.0.0"
+}

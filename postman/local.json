@@ -1,0 +1,15 @@
+{
+  "id": "09d76b0b-87de-4fdb-b1a7-0ef102fd92c1",
+  "name": "local",
+  "values": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8001",
+      "type": "default",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment",
+  "_postman_exported_at": "2026-12-21T21:06:26.000Z",
+  "_postman_exported_using": "Postman/11.0.0"
+}

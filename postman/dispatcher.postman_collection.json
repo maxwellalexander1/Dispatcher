@@ -1,0 +1,376 @@
+{
+  "info": {
+    "_postman_id": "d15c0a8e-6c1e-4a2d-9f8e-3a7b2c4d5e6f",
+    "name": "Dispatcher API",
+    "description": "API tests for the Dispatcher service: success, 4xx bad input, and queued job when no worker is free.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET / - Success",
+      "item": [
+        {
+          "name": "GET / - Success",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": ["{{base_url}}"],
+              "path": [""]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status code is 200', function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test('root returns expected status and service', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('status');",
+                  "  pm.expect(json.status).to.eql('ok');",
+                  "  pm.expect(json).to.have.property('service');",
+                  "  pm.expect(json.service).to.eql('dispatcher');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET / - Bad Input (405 Method Not Allowed)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": ["{{base_url}}"],
+              "path": [""]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status code is 4xx', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "",
+                  "pm.test('method not allowed is 405 with detail', function () {",
+                  "  pm.expect(pm.response.code).to.eql(405);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('detail');",
+                  "  pm.expect(json.detail).to.eql('Method Not Allowed');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GET /health",
+      "item": [
+        {
+          "name": "GET /health - Success",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status code is 200', function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test('health reports app up and configured db', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('app');",
+                  "  pm.expect(json.app).to.eql('up');",
+                  "  pm.expect(json).to.have.property('db_host');",
+                  "  pm.expect(json.db_host).to.be.a('string');",
+                  "  pm.expect(json).to.have.property('db_port');",
+                  "  pm.expect(json).to.have.property('db_name');",
+                  "  pm.expect(json.db_name).to.eql('dispatcher');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /health - Bad Input (405 Method Not Allowed)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status code is 4xx', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "",
+                  "pm.test('method not allowed is 405 with detail', function () {",
+                  "  pm.expect(pm.response.code).to.eql(405);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('detail');",
+                  "  pm.expect(json.detail).to.eql('Method Not Allowed');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "POST /jobs",
+      "item": [
+        {
+          "name": "POST /jobs - Success",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"lon\": -122.42, \"lat\": 37.77}"
+            },
+            "url": {
+              "raw": "{{base_url}}/jobs",
+              "host": ["{{base_url}}"],
+              "path": ["jobs"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status code is 200', function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test('job is assigned to a free worker with a distance', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('job_id');",
+                  "  pm.expect(json.job_id).to.be.a('number');",
+                  "  pm.expect(json.job_id).to.be.above(0);",
+                  "  pm.expect(json).to.have.property('worker_id');",
+                  "  pm.expect(json.worker_id).to.be.a('number');",
+                  "  pm.expect(json.worker_id).to.be.above(0);",
+                  "  pm.expect(json).to.have.property('dist_m');",
+                  "  pm.expect(json.dist_m).to.be.a('number');",
+                  "  pm.expect(json.dist_m).to.be.at.least(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /jobs - Bad Input (invalid lon)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"lon\": \"not-a-number\", \"lat\": 37.77}"
+            },
+            "url": {
+              "raw": "{{base_url}}/jobs",
+              "host": ["{{base_url}}"],
+              "path": ["jobs"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status code is 4xx', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "",
+                  "pm.test('invalid input returns 422 with validation detail', function () {",
+                  "  pm.expect(pm.response.code).to.eql(422);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('detail');",
+                  "  pm.expect(json.detail).to.be.an('array');",
+                  "  pm.expect(json.detail.length).to.be.above(0);",
+                  "  pm.expect(json.detail[0]).to.have.property('loc');",
+                  "  pm.expect(json.detail[0].loc).to.include('lon');",
+                  "  pm.expect(json.detail[0]).to.have.property('msg');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /jobs - Drain Free Workers",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"lon\": -122.42, \"lat\": 37.77}"
+            },
+            "url": {
+              "raw": "{{base_url}}/jobs",
+              "host": ["{{base_url}}"],
+              "path": ["jobs"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status code is 200', function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "",
+                  "pm.test('response has job_id and assigned or queued worker fields', function () {",
+                  "  pm.expect(json).to.have.property('job_id');",
+                  "  pm.expect(json.job_id).to.be.a('number');",
+                  "  pm.expect(json).to.have.property('worker_id');",
+                  "  pm.expect(json).to.have.property('dist_m');",
+                  "  if (json.worker_id === null) {",
+                  "    pm.expect(json.dist_m).to.eql(null);",
+                  "  } else {",
+                  "    pm.expect(json.worker_id).to.be.a('number');",
+                  "    pm.expect(json.dist_m).to.be.a('number');",
+                  "  }",
+                  "});",
+                  "",
+                  "if (json.worker_id !== null) {",
+                  "  pm.execution.setNextRequest('POST /jobs - Drain Free Workers');",
+                  "} else {",
+                  "  pm.execution.setNextRequest('POST /jobs - No Free Worker (Queued)');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /jobs - No Free Worker (Queued)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"lon\": -122.42, \"lat\": 37.77}"
+            },
+            "url": {
+              "raw": "{{base_url}}/jobs",
+              "host": ["{{base_url}}"],
+              "path": ["jobs"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status code is 200', function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test('job is queued when no worker is free', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('job_id');",
+                  "  pm.expect(json.job_id).to.be.a('number');",
+                  "  pm.expect(json.job_id).to.be.above(0);",
+                  "  pm.expect(json).to.have.property('worker_id');",
+                  "  pm.expect(json.worker_id).to.eql(null);",
+                  "  pm.expect(json).to.have.property('dist_m');",
+                  "  pm.expect(json.dist_m).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
