@@ -12,6 +12,24 @@ services:
       - DB_HOST=db
       - DB_PORT=5432
       - DATABASE_URL=postgresql://dispatcher:dispatcher_pw@db:5432/dispatcher
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: ./web
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgresql://dispatcher:dispatcher_pw@db:5432/dispatcher
+      - FASTAPI_URL=http://app:8000
+    depends_on:
+      db:
+        condition: service_healthy
+      app:
+        condition: service_healthy
 
   db:
     image: postgis/postgis:16-3.4

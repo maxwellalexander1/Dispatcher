@@ -2,7 +2,10 @@
 
 ![ci](https://github.com/maxwellalexander1/Dispatcher/actions/workflows/ci.yml/badge.svg)
 
-Generic worker/job assignment: nearest free worker per job, Postgres + PostGIS + FastAPI.
+![Dispatcher dashboard after firing 200 concurrent assigns: 50 assigned, 150 queued, 0 double-bookings](docs/dashboard.png)
+
+Generic worker/job assignment: nearest free worker per job via PostGIS + FastAPI, plus a
+typed Next.js dashboard that reads Postgres through Drizzle and writes only through FastAPI.
 
 ## Run
 
@@ -10,7 +13,8 @@ Generic worker/job assignment: nearest free worker per job, Postgres + PostGIS +
 docker compose up --build -d
 ```
 
-- app: http://localhost:8001 (`/`, `/health`, `POST /jobs`)
+- web dashboard: http://localhost:3000
+- app API / docs: http://localhost:8001 (`/docs`, `/health`, `POST /jobs`)
 - db: localhost:5432 (from `.env`)
 
 ```bash
@@ -23,6 +27,73 @@ Fresh DB:
 ```bash
 docker compose down -v && docker compose up --build -d
 ```
+
+## Web dashboard (`web/`)
+
+The dashboard at http://localhost:3000 is a Next.js (App Router) app with tRPC, Drizzle, and
+TanStack Query. It polls every 2 seconds and shows:
+
+- a jobs table, a worker/job scatter map (SVG), a create-job form, and stat cards for
+  assigned jobs, busy workers, queued jobs, and double-bookings;
+- a **Fire 200 concurrent assigns** button that sends 200 assignments to FastAPI with 32
+  concurrent clients (the same shape as `tests/test_fixed.py`) and re-reads the
+  double-booking check from Postgres. On a fresh stack it should report 50 assigned,
+  150 queued, and **0 double-bookings** — as in the screenshot above.
+
+### Read/write boundary
+
+- **Reads** (`listWorkers`, `listJobs`, `stats`) go through Drizzle against the same
+  Postgres database.
+- **Writes** (`createJob`, `loadTest`) go through tRPC to FastAPI's `POST /jobs`. There is
+  one writer, so the fixed `FOR UPDATE SKIP LOCKED` path stays authoritative and the race
+  cannot be reintroduced from the browser.
+
+The four tRPC procedures live in `web/server/router.ts`:
+
+| Procedure | Path | Backing store |
+|---|---|---|
+| `listWorkers` | read | Drizzle (PostGIS coords via raw SQL) |
+| `listJobs` | read | Drizzle |
+| `stats` | read | Drizzle aggregates, including double-booking count |
+| `createJob` | write | `POST /jobs` on FastAPI |
+
+### Drizzle + PostGIS friction
+
+`drizzle-kit pull` successfully introspected the tables and constraints, but PostGIS types
+are not natively supported: it emitted `// TODO: failed to parse database type 'geography'`
+with `location: unknown("location")`, and also pulled PostGIS system views
+(`geometry_columns`, `geography_columns`). The checked-in `web/db/schema.ts` replaces that
+with a custom `geography(Point, 4326)` column type, and every query reads coordinates with a
+raw expression:
+
+```ts
+lon: sql<number>`ST_X(${workers.location}::geometry)`.mapWith(Number),
+lat: sql<number>`ST_Y(${workers.location}::geometry)`.mapWith(Number),
+```
+
+`web/server/db.ts` is only used for selects; the dashboard never inserts or updates rows.
+
+### Local web development and Playwright
+
+With the FastAPI app and db running via Compose:
+
+```bash
+cd web
+npm install
+npm run dev        # http://localhost:3000
+```
+
+Run the Playwright test (loads the dashboard, creates a job, and sees it in the jobs table):
+
+```bash
+cd web
+npx playwright install chromium   # once
+npm run test:e2e
+```
+
+The test assumes the stack is up; set `WEB_URL` if the dashboard is not on
+`http://127.0.0.1:3000`. CI runs `npm run typecheck` and `npm run build` in `web/`, and also
+runs the Playwright test against the Compose stack.
 
 ## Tests
 
